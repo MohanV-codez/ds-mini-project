@@ -1,0 +1,99 @@
+import java.util.*;
+
+// Package class
+class Package implements Comparable<Package> {
+    int pid;
+    String destination;
+    int deadline;
+
+    public Package(int pid, String destination, int deadline) {
+        this.pid = pid;
+        this.destination = destination;
+        this.deadline = deadline;
+    }
+
+    // For Min Heap (sort by deadline)
+    public int compareTo(Package other) {
+        return this.deadline - other.deadline;
+    }
+
+    public String toString() {
+        return "ID:" + pid + ", Dest:" + destination + ", Deadline:" + deadline;
+    }
+}
+
+// Main class (IMPORTANT: same as file name)
+public class LogisticsSystem {
+
+    PriorityQueue<Package> heap = new PriorityQueue<>();
+    ArrayList<Package> sortedPackages = new ArrayList<>();
+
+    // Add package
+    void addPackage(Package p) {
+        heap.add(p);
+    }
+
+    // Heap Sort
+    void sortPackages() {
+        PriorityQueue<Package> temp = new PriorityQueue<>(heap);
+
+        while (!temp.isEmpty()) {
+            sortedPackages.add(temp.poll());
+        }
+    }
+
+    // Binary Search (by Package ID)
+    Package binarySearch(int pid) {
+        int low = 0, high = sortedPackages.size() - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+
+            if (sortedPackages.get(mid).pid == pid) {
+                return sortedPackages.get(mid);
+            } else if (sortedPackages.get(mid).pid < pid) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return null;
+    }
+
+    // Main method
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        LogisticsSystem system = new LogisticsSystem();
+
+        // Adding packages
+        system.addPackage(new Package(101, "Chennai", 5));
+        system.addPackage(new Package(102, "Mumbai", 2));
+        system.addPackage(new Package(103, "Delhi", 8));
+        system.addPackage(new Package(104, "Bangalore", 1));
+
+        // Sort by deadline
+        system.sortPackages();
+
+        System.out.println("Sorted Packages (by Deadline):");
+        for (Package p : system.sortedPackages) {
+            System.out.println(p);
+        }
+
+        // Sort by ID for Binary Search
+        system.sortedPackages.sort(Comparator.comparingInt(p -> p.pid));
+
+        // Search
+        System.out.print("\nEnter Package ID to search: ");
+        int id = sc.nextInt();
+
+        Package result = system.binarySearch(id);
+
+        if (result != null) {
+            System.out.println("Package Found: " + result);
+        } else {
+            System.out.println("Package Not Found");
+        }
+
+        sc.close();
+    }
+}
